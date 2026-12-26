@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="css/styles.css">
     <!-- NUEVO: estilos del mundo de cumpleaños (va siempre después de styles.css) -->
     <link rel="stylesheet" href="css/cumple.css">
+    <!-- NUEVO: estilos navideños (van de últimos para poder ajustar colores) -->
+    <link rel="stylesheet" href="css/navidad.css">
 </head>
-<body data-theme="dark">
+<body data-theme="navidad">
 
     <div id="splash-screen" onclick="enterSite()">
         <div class="arcade">
@@ -40,6 +42,18 @@
         <!-- NUEVO: partículas de fiesta (solo se ven en el cumpleaños) -->
         <div class="particle-container oculto" id="particulas-cumple"></div>
 
+        <!-- NUEVO: nieve pixelada (cae de fondo en el tema navideño) -->
+        <div id="nieve-container"></div>
+
+        <!-- NUEVO: adornos de pixel art fijos en las esquinas (solo navidad) -->
+        <div class="adornos-fijos">
+            <span class="pix pix-corona  ad-corona-1"></span>
+            <span class="pix pix-baston  ad-baston-1"></span>
+            <span class="pix pix-baston  ad-baston-2"></span>
+            <span class="pix pix-regalo2 ad-regalo-1"></span>
+            <span class="pix pix-nieve   ad-nieve-1"></span>
+        </div>
+
         <!-- REPRODUCTOR DE MÚSICA ACTUALIZADO -->
         <audio id="bg-music" loop></audio>
         <div class="music-controls">
@@ -49,9 +63,15 @@
 
         <!-- NUEVO: menú superior para moverse entre los dos mundos -->
         <nav class="nav-bar" id="menu-principal">
-            <button class="nav-btn activo" id="nav-inicio" onclick="irAInicio()">🏠 <span class="nav-txt">Inicio</span></button>
+            <button class="nav-btn activo" id="nav-inicio" onclick="irAInicio(); marcarNavModo('inicio');">🏠 <span class="nav-txt">Inicio</span></button>
             <button class="nav-btn" id="nav-cumple" onclick="irACumple()">🎂 <span class="nav-txt">Cumpleaños</span></button>
+            <button class="nav-btn" id="nav-navidad" onclick="irANavidad()">🎄 <span class="nav-txt">Navidad</span></button>
         </nav>
+
+        <!-- NUEVO: guirnalda de luces (solo se ve en el tema navidad) -->
+        <div class="guirnalda">
+            <ul id="guirnalda-focos"></ul>
+        </div>
 
         <header class="hero">
             <div class="hero-content fade-in">
@@ -236,13 +256,143 @@
         </div>
         <!-- ====== FIN DEL MUNDO DE CUMPLEAÑOS ====== -->
 
+
+        <!-- ==========================================================
+             NUEVO: MUNDO DE NAVIDAD
+             ========================================================== -->
+        <div id="vista-navidad" class="oculto">
+
+            <header class="hero-navidad">
+                <div class="estrella-arbol">★</div>
+                <h1>Feliz Navidad</h1>
+                <div class="arbol-pixel"></div>
+            </header>
+
+            <div class="container">
+
+                <!-- ====== 1. MENSAJE DE NAVIDAD ======
+                     ✏️ Escribe aquí tu mensaje. Cada párrafo en su propio <p>...</p>
+                -->
+                <section class="section carta-cumple fade-in">
+                    <div class="texto-carta">
+                        <p>Hola Adriana, espero que estés muy bien, que hayas tenido una linda
+                        Nochebuena y que te hayan dado muchos regalos bonitos y amor.</p>
+
+                        <p>Te quiero decir que este año hablando contigo no lo cambio por ningún
+                        otro año, he aprendido muchas cosas de ti y contigo, te agradezco por cada
+                        minuto que has compartido conmigo y también por cada cosa que has decidido
+                        contarme.</p>
+
+                        <p>No sé para dónde va esto, pero no quiero que termine, nunca me alejaría
+                        de ti, una parte de ti siempre está conmigo, en mi día a día, en mis
+                        pensamientos y en algunas de mis decisiones, así que sin importar qué
+                        suceda, siempre te tendré en mí.</p>
+
+                        <p>No me extenderé, no es una carta de amor, solo es un mensaje de FELIZ
+                        NAVIDAD, espero que te gusten los regalos que quise darte y los disfrutes.
+                        TE AMO NIÑA HERMOSA, SIEMPRE ME HELADO.</p>
+                    </div>
+                    <p class="firma">🎄</p>
+                </section>
+
+                <!-- ====== 2. VIDEO NAVIDEÑO ====== -->
+                <section class="section fade-in">
+                    <h2 class="section-title">Mensajito</h2>
+                    <div class="marco-video">
+                        <!-- ✏️ Sube tu video a la carpeta  video/  como  navidad.mp4
+                             Si lo llamas distinto, cambia el src de abajo. -->
+                        <video id="video-navidad" controls playsinline preload="metadata"
+                               poster="img/video-portada.png">
+                            <source src="video/navidad.mp4" type="video/mp4">
+                            <p class="video-fallback">Tu navegador no puede mostrar el video.
+                            Puedes descargarlo <a href="video/navidad.mp4">aquí</a>.</p>
+                        </video>
+                    </div>
+                </section>
+
+                <!-- ====== 4. REGALOS SORPRESA (se abren al tocar) ====== -->
+                <section class="section fade-in">
+                    <h2 class="section-title">Tus regalos</h2>
+                    <p class="nota-navidad">Toca cada regalo para abrirlo 🎁</p>
+
+                    <div class="regalos-grid">
+                        <!-- IZQUIERDA: tarjeta Robux -->
+                        <figure class="regalo-caja tema-rojo" role="button" tabindex="0"
+                                aria-label="Abrir regalo de Robux" onclick="abrirRegaloImg(this)">
+                            <img class="regalo-img" src="img/regalo2.png" alt="Tarjeta de Robux">
+                            <div class="envoltorio">
+                                <span class="cinta cinta-v"></span>
+                                <span class="cinta cinta-h"></span>
+                                <span class="etiqueta">Para ti 🎄</span>
+                            </div>
+                            <span class="mono" aria-hidden="true"></span>
+                            <figcaption class="regalo-pie">Shein</figcaption>
+                        </figure>
+
+                        <!-- CENTRO: tu personaje (más grande) -->
+                        <figure class="regalo-caja regalo-centro tema-verde" role="button" tabindex="0"
+                                aria-label="Abrir tu regalo" onclick="abrirRegaloImg(this)">
+                            <img class="regalo-img" src="img/regalo1.png" alt="Tu personaje">
+                            <div class="envoltorio">
+                                <span class="cinta cinta-v"></span>
+                                <span class="cinta cinta-h"></span>
+                                <span class="etiqueta">Ábreme 🎁</span>
+                            </div>
+                            <span class="mono" aria-hidden="true"></span>
+                            <figcaption class="regalo-pie">RC Roblox (Debo pasártelo)</figcaption>
+                        </figure>
+
+                        <!-- DERECHA: tarjeta Shein -->
+                        <figure class="regalo-caja tema-dorado" role="button" tabindex="0"
+                                aria-label="Abrir regalo de Shein" onclick="abrirRegaloImg(this)">
+                            <img class="regalo-img" src="img/regalo3.png" alt="Tarjeta de Shein">
+                            <div class="envoltorio">
+                                <span class="cinta cinta-v"></span>
+                                <span class="cinta cinta-h"></span>
+                                <span class="etiqueta">Para ti 🎄</span>
+                            </div>
+                            <span class="mono" aria-hidden="true"></span>
+                            <figcaption class="regalo-pie">Robux</figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <div class="volver-wrap fade-in">
+                    <button class="btn-regalo btn-volver" onclick="volverDeNavidad()">← Volver al inicio</button>
+                </div>
+
+            </div>
+        </div>
+        <!-- ====== FIN DEL MUNDO DE NAVIDAD ====== -->
+
+
+        <!-- NUEVO: suelo de nieve pixelado (solo en el tema navidad) -->
+        <div class="suelo-nieve" aria-hidden="true"></div>
+
         <footer class="footer">
-            <p id="footer-text">Conectados por siempre &copy; 2026</p>
+            <p id="footer-text">Feliz Navidad 🎄 2026</p>
         </footer>
     </div>
 
     <!-- NUEVO: capa donde cae el confeti -->
     <div id="confeti-container"></div>
+
+    <!-- ==========================================================
+         NUEVO: PANTALLA DE CIERRE
+         Aparece sola desde el 27 de diciembre de 2026 y tapa todo.
+         ✏️ Puedes editar los textos de abajo.
+         ========================================================== -->
+    <div id="puerta-cerrada">
+        <div class="cerrada-estrella">★</div>
+        <h1 class="cerrada-titulo">Hasta aquí<br>llegó la Navidad</h1>
+        <p class="cerrada-texto">
+            Gracias por haber entrado a este rincón que hice para ti.
+            Esta ventanita de Navidad ya se cerró, pero lo que significa
+            no se cierra nunca. Espero que lo hayas disfrutado tanto como
+            yo disfruté hacerlo.
+        </p>
+        <p class="cerrada-firma">Te amo, Adriana 🎄</p>
+    </div>
 
     <div id="modal" class="modal" onclick="closeModal()">
         <span class="close">&times;</span>
@@ -252,5 +402,7 @@
     <script src="js/script.js"></script>
     <!-- NUEVO: lógica del mundo de cumpleaños (va siempre después de script.js) -->
     <script src="js/cumple.js"></script>
+    <!-- NUEVO: lógica navideña y puerta de tiempo (va de último) -->
+    <script src="js/navidad.js"></script>
 </body>
 </html>

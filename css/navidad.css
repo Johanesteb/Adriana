@@ -1,0 +1,840 @@
+/* ==========================================================
+   NAVIDAD  —  ESTILOS ADICIONALES
+   NO modifica styles.css ni cumple.css. Solo agrega.
+   Se carga DESPUÉS de cumple.css en el <head>, así que
+   puede ajustar colores por encima sin tocar lo anterior.
+
+   Paleta: verde pino + dorado vela + crema.
+   ========================================================== */
+
+
+/* ==========================================================
+   1. TEMA NAVIDAD POR DEFECTO DE TODA LA PÁGINA
+   El body arranca con data-theme="navidad" (lo pone el HTML).
+   El botón "Cambiar Estilo" sigue funcionando: si ella rota
+   a dark/pink/mint, esos vuelven a verse como siempre.
+   ========================================================== */
+[data-theme="navidad"] {
+    --bg-main: #0a1f17;          /* verde pino muy profundo, casi negro */
+    --accent:  #e8b84b;          /* dorado de llama de vela */
+    --text:    #f3ece0;          /* crema cálida */
+    --card:    rgba(232, 184, 75, 0.06);
+    --border:  rgba(232, 184, 75, 0.28);
+    --shadow:  0 12px 40px rgba(0, 0, 0, 0.6);
+    --nav-bg:  rgba(10, 31, 23, 0.82);
+
+    /* tonos de apoyo que usan las piezas navideñas */
+    --pino:    #1e5245;
+    --pino-claro: #2f7a63;
+    --vino:    #7a2230;
+    --nieve:   #f3ece0;
+}
+
+body[data-theme="navidad"] {
+    background:
+        radial-gradient(circle at 12% 10%, rgba(47, 122, 99, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 8%,  rgba(232, 184, 75, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(122, 34, 48, 0.18), transparent 55%),
+        linear-gradient(165deg, #0d2a1e 0%, #0a1f17 48%, #060f0b 100%);
+    background-attachment: fixed;
+}
+
+/* En Navidad apagamos las partículas viejas (estrellas/corazones/hojas):
+   la nieve pixelada hace ese papel. */
+body[data-theme="navidad"] #particle-container { display: none; }
+
+/* Las tarjetas .section en Navidad: fondo oscuro translúcido y texto crema,
+   para que el texto siempre se lea (algunas heredaban fondo claro). */
+body[data-theme="navidad"] .section {
+    background: rgba(10, 31, 23, 0.55);
+    border: 2px solid var(--border);
+    color: var(--text);
+    backdrop-filter: blur(6px);
+}
+body[data-theme="navidad"] .texto-carta p,
+body[data-theme="navidad"] .nota-navidad,
+body[data-theme="navidad"] .intro-cielo,
+body[data-theme="navidad"] .nota-regalo { color: var(--text); }
+
+/* El splash arcade pasa de negro a verde pino en Navidad */
+body[data-theme="navidad"] #splash-screen {
+    background: #060f0b !important;
+}
+body[data-theme="navidad"] #splash-screen::after {
+    background: radial-gradient(ellipse at center,
+        rgba(232, 184, 75, 0.05) 0%,
+        rgba(0, 0, 0, 0) 55%,
+        rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* El título y el corazón del arcade heredan el dorado de vela */
+body[data-theme="navidad"] .arcade-titulo {
+    color: var(--accent);
+    text-shadow: 4px 4px 0 #8a5a12, 8px 8px 0 rgba(0, 0, 0, 0.85);
+}
+body[data-theme="navidad"] .corazon-pixel { --rojo: #c33a3a; }  /* rojo navideño */
+body[data-theme="navidad"] .arcade-sprite {
+    filter: drop-shadow(0 0 22px rgba(232, 184, 75, 0.35));
+}
+
+
+/* ==========================================================
+   2. GUIRNALDA DE LUCES SOBRE EL MENÚ
+   Un detalle fino: una cuerda de foquitos colgada bajo la
+   barra de navegación. Solo aparece en el tema navidad.
+   ========================================================== */
+body[data-theme="navidad"] .nav-bar {
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 0 rgba(232, 184, 75, 0.15),
+                0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Botón de Navidad en el menú, con brillo propio */
+#nav-navidad.activo {
+    background: var(--accent);
+    color: #0a1f17;
+}
+
+
+/* ==========================================================
+   3. NIEVE PIXELADA
+   Capa propia de copos cuadrados que caen. Se enciende solo
+   en el tema navidad (lo controla navidad.js).
+   ========================================================== */
+#nieve-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;                 /* cae detrás del contenido, sobre el fondo */
+    overflow: hidden;
+}
+
+/* El contenido va por encima de la nieve, pero el hero la deja ver
+   (no tiene fondo propio, así que nieva detrás del título) */
+.hero, .hero-navidad, .container { position: relative; z-index: 2; }
+
+.copo {
+    position: absolute;
+    top: -20px;
+    width: var(--s);
+    height: var(--s);
+    background: var(--nieve, #f3ece0);
+    /* los copos son cuadraditos = pixel; algunos giran */
+    image-rendering: pixelated;
+    opacity: 0.85;
+    animation: caeCopo var(--d) linear infinite;
+}
+
+@keyframes caeCopo {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.9; }
+    100% { transform: translateY(105vh) translateX(var(--drift)) rotate(90deg); opacity: 0.2; }
+}
+
+
+/* ==========================================================
+   4. PORTADA DEL MUNDO DE NAVIDAD
+   ========================================================== */
+.hero-navidad {
+    min-height: 48vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 55px 20px 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-navidad .antetitulo {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    opacity: 0.78;
+    margin-bottom: 14px;
+}
+
+.hero-navidad h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 11vw, 6rem);
+    line-height: 1.05;
+    color: var(--accent);
+    text-shadow: 0 0 28px rgba(232, 184, 75, 0.35);
+}
+
+/* Arbolito de píxeles dibujado con CSS (sin imagen) */
+.arbol-pixel {
+    --px: clamp(5px, 1.4vw, 9px);
+    width: var(--px);
+    height: var(--px);
+    margin: 28px auto 6px;
+    /* el árbol se dibuja con sombras hacia la derecha desde este punto,
+       así que lo corremos a la izquierda para centrarlo de verdad */
+    transform: translateX(calc(var(--px) * -6));
+    background: transparent;
+    /* las sombras las inyecta navidad.css más abajo */
+}
+
+.estrella-arbol {
+    font-size: clamp(1.4rem, 4vw, 2.1rem);
+    color: var(--accent);
+    margin-bottom: 6px;
+    animation: titilaEstrella 2.5s ease-in-out infinite;
+}
+
+@keyframes titilaEstrella {
+    0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(232, 184, 75, 0.5); }
+    50%      { opacity: 0.7; text-shadow: 0 0 22px rgba(232, 184, 75, 0.9); }
+}
+
+
+/* ==========================================================
+   5. VIDEO NAVIDEÑO
+   ========================================================== */
+.marco-video {
+    max-width: 680px;
+    margin: 6px auto 0;
+    padding: clamp(10px, 2vw, 16px);
+    border-radius: 18px;
+    background: linear-gradient(135deg,
+        #f3d98a 0%, #c79a3c 18%, #8a6520 36%,
+        #fbe9b4 52%, #8a6520 68%, #c79a3c 86%, #f3d98a 100%);
+    box-shadow:
+        inset 0  2px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.4),
+        0 20px 45px rgba(0, 0, 0, 0.55);
+}
+
+.marco-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    background: #000;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.video-fallback {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 0.95rem;
+    opacity: 0.8;
+    padding: 30px 16px;
+}
+
+
+/* ==========================================================
+   6. REGALO EN PDF
+   ========================================================== */
+.regalo-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    padding: 16px 30px;
+    border: none;
+    border-radius: 50px;
+    background: var(--accent);
+    color: #0a1f17;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 1.02rem;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.regalo-pdf:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 40px rgba(232, 184, 75, 0.45);
+}
+
+.regalo-pdf .emoji { font-size: 1.3rem; }
+
+.nota-navidad {
+    max-width: 580px;
+    margin: 26px auto 0;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: 1.04rem;
+    line-height: 1.85;
+    opacity: 0.9;
+}
+
+
+/* ==========================================================
+   7. PANTALLA DE CIERRE (desde el 27 de diciembre)
+   Cubre TODO. La enciende navidad.js cuando pasa la fecha.
+   ========================================================== */
+#puerta-cerrada {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;                 /* navidad.js la muestra como flex */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    background:
+        radial-gradient(circle at 50% 30%, rgba(47, 122, 99, 0.25), transparent 55%),
+        linear-gradient(165deg, #0d2a1e 0%, #0a1f17 50%, #060f0b 100%);
+    color: #f3ece0;
+    overflow: hidden;
+}
+
+#puerta-cerrada.visible { display: flex; }
+
+.cerrada-estrella {
+    font-size: clamp(2.5rem, 9vw, 4.5rem);
+    margin-bottom: 20px;
+    animation: titilaEstrella 3s ease-in-out infinite;
+}
+
+.cerrada-titulo {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.2rem, 8vw, 4rem);
+    color: #e8b84b;
+    line-height: 1.15;
+    margin-bottom: 22px;
+    text-shadow: 0 0 25px rgba(232, 184, 75, 0.3);
+}
+
+.cerrada-texto {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: clamp(1rem, 3.5vw, 1.2rem);
+    line-height: 1.9;
+    max-width: 560px;
+    opacity: 0.92;
+}
+
+.cerrada-firma {
+    margin-top: 30px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.7rem;
+    color: #e8b84b;
+}
+
+
+/* ==========================================================
+   8. RESPONSIVE
+   ========================================================== */
+@media (max-width: 620px) {
+    .hero-navidad { min-height: 40vh; }
+    .marco-video  { padding: 8px; }
+    .regalo-pdf   { font-size: 0.95rem; padding: 14px 24px; }
+    .nota-navidad { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .copo, .estrella-arbol, .cerrada-estrella { animation: none !important; }
+}
+
+
+/* --- Arbolito de píxeles (generado, sin imagen) --- */
+.arbol-pixel {
+    box-shadow:
+        calc(var(--px)*6) calc(var(--px)*0) 0 #e8b84b, calc(var(--px)*5) calc(var(--px)*1) 0 #1e5245, calc(var(--px)*6) calc(var(--px)*1) 0 #2f7a63, calc(var(--px)*7) calc(var(--px)*1) 0 #1e5245,
+        calc(var(--px)*4) calc(var(--px)*2) 0 #1e5245, calc(var(--px)*5) calc(var(--px)*2) 0 #2f7a63, calc(var(--px)*6) calc(var(--px)*2) 0 #2f7a63, calc(var(--px)*7) calc(var(--px)*2) 0 #2f7a63,
+        calc(var(--px)*8) calc(var(--px)*2) 0 #1e5245, calc(var(--px)*4) calc(var(--px)*3) 0 #1e5245, calc(var(--px)*5) calc(var(--px)*3) 0 #1e5245, calc(var(--px)*6) calc(var(--px)*3) 0 #2f7a63,
+        calc(var(--px)*7) calc(var(--px)*3) 0 #1e5245, calc(var(--px)*8) calc(var(--px)*3) 0 #1e5245, calc(var(--px)*3) calc(var(--px)*4) 0 #1e5245, calc(var(--px)*4) calc(var(--px)*4) 0 #2f7a63,
+        calc(var(--px)*5) calc(var(--px)*4) 0 #2f7a63, calc(var(--px)*6) calc(var(--px)*4) 0 #2f7a63, calc(var(--px)*7) calc(var(--px)*4) 0 #2f7a63, calc(var(--px)*8) calc(var(--px)*4) 0 #2f7a63,
+        calc(var(--px)*9) calc(var(--px)*4) 0 #1e5245, calc(var(--px)*2) calc(var(--px)*5) 0 #1e5245, calc(var(--px)*3) calc(var(--px)*5) 0 #1e5245, calc(var(--px)*4) calc(var(--px)*5) 0 #2f7a63,
+        calc(var(--px)*5) calc(var(--px)*5) 0 #2f7a63, calc(var(--px)*6) calc(var(--px)*5) 0 #1e5245, calc(var(--px)*7) calc(var(--px)*5) 0 #2f7a63, calc(var(--px)*8) calc(var(--px)*5) 0 #2f7a63,
+        calc(var(--px)*9) calc(var(--px)*5) 0 #1e5245, calc(var(--px)*10) calc(var(--px)*5) 0 #1e5245, calc(var(--px)*2) calc(var(--px)*6) 0 #1e5245, calc(var(--px)*3) calc(var(--px)*6) 0 #2f7a63,
+        calc(var(--px)*4) calc(var(--px)*6) 0 #2f7a63, calc(var(--px)*5) calc(var(--px)*6) 0 #2f7a63, calc(var(--px)*6) calc(var(--px)*6) 0 #2f7a63, calc(var(--px)*7) calc(var(--px)*6) 0 #2f7a63,
+        calc(var(--px)*8) calc(var(--px)*6) 0 #2f7a63, calc(var(--px)*9) calc(var(--px)*6) 0 #2f7a63, calc(var(--px)*10) calc(var(--px)*6) 0 #1e5245, calc(var(--px)*1) calc(var(--px)*7) 0 #1e5245,
+        calc(var(--px)*2) calc(var(--px)*7) 0 #1e5245, calc(var(--px)*3) calc(var(--px)*7) 0 #2f7a63, calc(var(--px)*4) calc(var(--px)*7) 0 #2f7a63, calc(var(--px)*5) calc(var(--px)*7) 0 #2f7a63,
+        calc(var(--px)*6) calc(var(--px)*7) 0 #1e5245, calc(var(--px)*7) calc(var(--px)*7) 0 #2f7a63, calc(var(--px)*8) calc(var(--px)*7) 0 #2f7a63, calc(var(--px)*9) calc(var(--px)*7) 0 #2f7a63,
+        calc(var(--px)*10) calc(var(--px)*7) 0 #1e5245, calc(var(--px)*11) calc(var(--px)*7) 0 #1e5245, calc(var(--px)*1) calc(var(--px)*8) 0 #1e5245, calc(var(--px)*2) calc(var(--px)*8) 0 #2f7a63,
+        calc(var(--px)*3) calc(var(--px)*8) 0 #2f7a63, calc(var(--px)*4) calc(var(--px)*8) 0 #2f7a63, calc(var(--px)*5) calc(var(--px)*8) 0 #2f7a63, calc(var(--px)*6) calc(var(--px)*8) 0 #2f7a63,
+        calc(var(--px)*7) calc(var(--px)*8) 0 #2f7a63, calc(var(--px)*8) calc(var(--px)*8) 0 #2f7a63, calc(var(--px)*9) calc(var(--px)*8) 0 #2f7a63, calc(var(--px)*10) calc(var(--px)*8) 0 #2f7a63,
+        calc(var(--px)*11) calc(var(--px)*8) 0 #1e5245, calc(var(--px)*0) calc(var(--px)*9) 0 #1e5245, calc(var(--px)*1) calc(var(--px)*9) 0 #1e5245, calc(var(--px)*2) calc(var(--px)*9) 0 #2f7a63,
+        calc(var(--px)*3) calc(var(--px)*9) 0 #2f7a63, calc(var(--px)*4) calc(var(--px)*9) 0 #2f7a63, calc(var(--px)*5) calc(var(--px)*9) 0 #2f7a63, calc(var(--px)*6) calc(var(--px)*9) 0 #1e5245,
+        calc(var(--px)*7) calc(var(--px)*9) 0 #2f7a63, calc(var(--px)*8) calc(var(--px)*9) 0 #2f7a63, calc(var(--px)*9) calc(var(--px)*9) 0 #2f7a63, calc(var(--px)*10) calc(var(--px)*9) 0 #2f7a63,
+        calc(var(--px)*11) calc(var(--px)*9) 0 #1e5245, calc(var(--px)*12) calc(var(--px)*9) 0 #1e5245, calc(var(--px)*5) calc(var(--px)*10) 0 #6b4423, calc(var(--px)*6) calc(var(--px)*10) 0 #6b4423,
+        calc(var(--px)*7) calc(var(--px)*10) 0 #6b4423, calc(var(--px)*5) calc(var(--px)*11) 0 #6b4423, calc(var(--px)*6) calc(var(--px)*11) 0 #6b4423, calc(var(--px)*7) calc(var(--px)*11) 0 #6b4423;
+}
+
+
+/* ==========================================================
+   9. ADORNOS DE PIXEL ART  (todo con CSS, sin imágenes)
+   ========================================================== */
+
+/* --- Pieza base: un "lienzo" de 1px que proyecta la figura --- */
+.pix {
+    --px: 4px;
+    width: var(--px); height: var(--px);
+    background: transparent;
+    display: inline-block;
+    image-rendering: pixelated;
+}
+
+/* Bastón de caramelo */
+.pix-baston { box-shadow:
+        calc(--px*2) calc(--px*0) 0 #c33a3a, calc(--px*3) calc(--px*0) 0 #f3ece0, calc(--px*4) calc(--px*0) 0 #f3ece0, calc(--px*5) calc(--px*0) 0 #c33a3a,
+        calc(--px*1) calc(--px*1) 0 #c33a3a, calc(--px*2) calc(--px*1) 0 #f3ece0, calc(--px*3) calc(--px*1) 0 #f3ece0, calc(--px*4) calc(--px*1) 0 #c33a3a,
+        calc(--px*5) calc(--px*1) 0 #c33a3a, calc(--px*6) calc(--px*1) 0 #f3ece0, calc(--px*1) calc(--px*2) 0 #c33a3a, calc(--px*2) calc(--px*2) 0 #f3ece0,
+        calc(--px*3) calc(--px*2) 0 #c33a3a, calc(--px*4) calc(--px*2) 0 #c33a3a, calc(--px*5) calc(--px*2) 0 #f3ece0, calc(--px*6) calc(--px*2) 0 #f3ece0,
+        calc(--px*0) calc(--px*3) 0 #c33a3a, calc(--px*1) calc(--px*3) 0 #f3ece0, calc(--px*2) calc(--px*3) 0 #c33a3a, calc(--px*3) calc(--px*3) 0 #c33a3a,
+        calc(--px*4) calc(--px*3) 0 #f3ece0, calc(--px*5) calc(--px*3) 0 #f3ece0, calc(--px*0) calc(--px*4) 0 #c33a3a, calc(--px*1) calc(--px*4) 0 #c33a3a,
+        calc(--px*2) calc(--px*4) 0 #c33a3a, calc(--px*3) calc(--px*4) 0 #f3ece0, calc(--px*4) calc(--px*4) 0 #f3ece0, calc(--px*0) calc(--px*5) 0 #c33a3a,
+        calc(--px*1) calc(--px*5) 0 #f3ece0, calc(--px*2) calc(--px*5) 0 #f3ece0, calc(--px*3) calc(--px*5) 0 #c33a3a, calc(--px*1) calc(--px*6) 0 #c33a3a,
+        calc(--px*2) calc(--px*6) 0 #f3ece0, calc(--px*3) calc(--px*6) 0 #f3ece0, calc(--px*4) calc(--px*6) 0 #c33a3a, calc(--px*2) calc(--px*7) 0 #c33a3a,
+        calc(--px*3) calc(--px*7) 0 #f3ece0, calc(--px*4) calc(--px*7) 0 #f3ece0, calc(--px*5) calc(--px*7) 0 #c33a3a, calc(--px*2) calc(--px*8) 0 #c33a3a,
+        calc(--px*3) calc(--px*8) 0 #f3ece0, calc(--px*4) calc(--px*8) 0 #f3ece0, calc(--px*5) calc(--px*8) 0 #c33a3a, calc(--px*2) calc(--px*9) 0 #c33a3a,
+        calc(--px*3) calc(--px*9) 0 #f3ece0, calc(--px*4) calc(--px*9) 0 #f3ece0, calc(--px*5) calc(--px*9) 0 #c33a3a, calc(--px*2) calc(--px*10) 0 #c33a3a,
+        calc(--px*3) calc(--px*10) 0 #f3ece0, calc(--px*4) calc(--px*10) 0 #f3ece0, calc(--px*5) calc(--px*10) 0 #c33a3a, calc(--px*2) calc(--px*11) 0 #c33a3a,
+        calc(--px*3) calc(--px*11) 0 #f3ece0, calc(--px*4) calc(--px*11) 0 #f3ece0, calc(--px*5) calc(--px*11) 0 #c33a3a, calc(--px*2) calc(--px*12) 0 #c33a3a,
+        calc(--px*3) calc(--px*12) 0 #f3ece0, calc(--px*4) calc(--px*12) 0 #f3ece0, calc(--px*5) calc(--px*12) 0 #c33a3a, calc(--px*2) calc(--px*13) 0 #c33a3a,
+        calc(--px*3) calc(--px*13) 0 #f3ece0, calc(--px*4) calc(--px*13) 0 #f3ece0, calc(--px*5) calc(--px*13) 0 #c33a3a; }
+
+/* Regalo */
+.pix-regalo { box-shadow:
+        calc(--px*3) calc(--px*0) 0 #e8b84b, calc(--px*4) calc(--px*0) 0 #e8b84b, calc(--px*2) calc(--px*1) 0 #e8b84b, calc(--px*3) calc(--px*1) 0 #e8b84b,
+        calc(--px*4) calc(--px*1) 0 #e8b84b, calc(--px*5) calc(--px*1) 0 #e8b84b, calc(--px*2) calc(--px*2) 0 #e8b84b, calc(--px*3) calc(--px*2) 0 #e8b84b,
+        calc(--px*4) calc(--px*2) 0 #e8b84b, calc(--px*5) calc(--px*2) 0 #e8b84b, calc(--px*0) calc(--px*3) 0 #1e5245, calc(--px*1) calc(--px*3) 0 #1e5245,
+        calc(--px*2) calc(--px*3) 0 #1e5245, calc(--px*3) calc(--px*3) 0 #e8b84b, calc(--px*4) calc(--px*3) 0 #e8b84b, calc(--px*5) calc(--px*3) 0 #1e5245,
+        calc(--px*6) calc(--px*3) 0 #1e5245, calc(--px*7) calc(--px*3) 0 #1e5245, calc(--px*0) calc(--px*4) 0 #1e5245, calc(--px*1) calc(--px*4) 0 #1e5245,
+        calc(--px*2) calc(--px*4) 0 #1e5245, calc(--px*3) calc(--px*4) 0 #e8b84b, calc(--px*4) calc(--px*4) 0 #e8b84b, calc(--px*5) calc(--px*4) 0 #1e5245,
+        calc(--px*6) calc(--px*4) 0 #1e5245, calc(--px*7) calc(--px*4) 0 #1e5245, calc(--px*0) calc(--px*5) 0 #1e5245, calc(--px*1) calc(--px*5) 0 #1e5245,
+        calc(--px*2) calc(--px*5) 0 #1e5245, calc(--px*3) calc(--px*5) 0 #e8b84b, calc(--px*4) calc(--px*5) 0 #e8b84b, calc(--px*5) calc(--px*5) 0 #1e5245,
+        calc(--px*6) calc(--px*5) 0 #1e5245, calc(--px*7) calc(--px*5) 0 #1e5245, calc(--px*0) calc(--px*6) 0 #1e5245, calc(--px*1) calc(--px*6) 0 #1e5245,
+        calc(--px*2) calc(--px*6) 0 #1e5245, calc(--px*3) calc(--px*6) 0 #e8b84b, calc(--px*4) calc(--px*6) 0 #e8b84b, calc(--px*5) calc(--px*6) 0 #1e5245,
+        calc(--px*6) calc(--px*6) 0 #1e5245, calc(--px*7) calc(--px*6) 0 #1e5245, calc(--px*0) calc(--px*7) 0 #1e5245, calc(--px*1) calc(--px*7) 0 #1e5245,
+        calc(--px*2) calc(--px*7) 0 #1e5245, calc(--px*3) calc(--px*7) 0 #e8b84b, calc(--px*4) calc(--px*7) 0 #e8b84b, calc(--px*5) calc(--px*7) 0 #1e5245,
+        calc(--px*6) calc(--px*7) 0 #1e5245, calc(--px*7) calc(--px*7) 0 #1e5245, calc(--px*0) calc(--px*8) 0 #1e5245, calc(--px*1) calc(--px*8) 0 #1e5245,
+        calc(--px*2) calc(--px*8) 0 #1e5245, calc(--px*3) calc(--px*8) 0 #e8b84b, calc(--px*4) calc(--px*8) 0 #e8b84b, calc(--px*5) calc(--px*8) 0 #1e5245,
+        calc(--px*6) calc(--px*8) 0 #1e5245, calc(--px*7) calc(--px*8) 0 #1e5245; }
+
+/* Muñeco de nieve */
+.pix-nieve { box-shadow:
+        calc(--px*2) calc(--px*0) 0 #7a2230, calc(--px*3) calc(--px*0) 0 #7a2230, calc(--px*4) calc(--px*0) 0 #7a2230, calc(--px*5) calc(--px*0) 0 #7a2230,
+        calc(--px*2) calc(--px*1) 0 #7a2230, calc(--px*3) calc(--px*1) 0 #7a2230, calc(--px*4) calc(--px*1) 0 #7a2230, calc(--px*5) calc(--px*1) 0 #7a2230,
+        calc(--px*1) calc(--px*2) 0 #7a2230, calc(--px*2) calc(--px*2) 0 #7a2230, calc(--px*3) calc(--px*2) 0 #7a2230, calc(--px*4) calc(--px*2) 0 #7a2230,
+        calc(--px*5) calc(--px*2) 0 #7a2230, calc(--px*6) calc(--px*2) 0 #7a2230, calc(--px*2) calc(--px*3) 0 #f3ece0, calc(--px*3) calc(--px*3) 0 #f3ece0,
+        calc(--px*4) calc(--px*3) 0 #f3ece0, calc(--px*5) calc(--px*3) 0 #f3ece0, calc(--px*1) calc(--px*4) 0 #f3ece0, calc(--px*2) calc(--px*4) 0 #1a1a1a,
+        calc(--px*3) calc(--px*4) 0 #f3ece0, calc(--px*4) calc(--px*4) 0 #f3ece0, calc(--px*5) calc(--px*4) 0 #1a1a1a, calc(--px*6) calc(--px*4) 0 #f3ece0,
+        calc(--px*1) calc(--px*5) 0 #f3ece0, calc(--px*2) calc(--px*5) 0 #f3ece0, calc(--px*3) calc(--px*5) 0 #e8862b, calc(--px*4) calc(--px*5) 0 #f3ece0,
+        calc(--px*5) calc(--px*5) 0 #f3ece0, calc(--px*6) calc(--px*5) 0 #f3ece0, calc(--px*1) calc(--px*6) 0 #f3ece0, calc(--px*2) calc(--px*6) 0 #f3ece0,
+        calc(--px*3) calc(--px*6) 0 #f3ece0, calc(--px*4) calc(--px*6) 0 #f3ece0, calc(--px*5) calc(--px*6) 0 #f3ece0, calc(--px*6) calc(--px*6) 0 #f3ece0,
+        calc(--px*2) calc(--px*7) 0 #f3ece0, calc(--px*3) calc(--px*7) 0 #f3ece0, calc(--px*4) calc(--px*7) 0 #f3ece0, calc(--px*5) calc(--px*7) 0 #f3ece0,
+        calc(--px*1) calc(--px*8) 0 #f3ece0, calc(--px*2) calc(--px*8) 0 #f3ece0, calc(--px*3) calc(--px*8) 0 #f3ece0, calc(--px*4) calc(--px*8) 0 #f3ece0,
+        calc(--px*5) calc(--px*8) 0 #f3ece0, calc(--px*6) calc(--px*8) 0 #f3ece0, calc(--px*1) calc(--px*9) 0 #f3ece0, calc(--px*2) calc(--px*9) 0 #1a1a1a,
+        calc(--px*3) calc(--px*9) 0 #f3ece0, calc(--px*4) calc(--px*9) 0 #f3ece0, calc(--px*5) calc(--px*9) 0 #1a1a1a, calc(--px*6) calc(--px*9) 0 #f3ece0,
+        calc(--px*1) calc(--px*10) 0 #f3ece0, calc(--px*2) calc(--px*10) 0 #f3ece0, calc(--px*3) calc(--px*10) 0 #f3ece0, calc(--px*4) calc(--px*10) 0 #f3ece0,
+        calc(--px*5) calc(--px*10) 0 #f3ece0, calc(--px*6) calc(--px*10) 0 #f3ece0, calc(--px*1) calc(--px*11) 0 #f3ece0, calc(--px*2) calc(--px*11) 0 #f3ece0,
+        calc(--px*3) calc(--px*11) 0 #1a1a1a, calc(--px*4) calc(--px*11) 0 #f3ece0, calc(--px*5) calc(--px*11) 0 #f3ece0, calc(--px*6) calc(--px*11) 0 #f3ece0,
+        calc(--px*2) calc(--px*12) 0 #f3ece0, calc(--px*3) calc(--px*12) 0 #f3ece0, calc(--px*4) calc(--px*12) 0 #f3ece0, calc(--px*5) calc(--px*12) 0 #f3ece0; }
+
+
+/* ==========================================================
+   10. GUIRNALDA DE LUCES BAJO EL MENÚ
+   Cuerda con foquitos de colores que parpadean en secuencia.
+   Es decorativa y fija arriba. Solo en el tema navidad.
+   ========================================================== */
+.guirnalda {
+    position: fixed;
+    top: 66px;                 /* las bombillas cuelgan completas bajo el menú */
+    left: 0;
+    width: 100%;
+    height: 56px;
+    z-index: 4100;             /* por encima del menú para que cuelgue visible */
+    display: none;             /* se enciende solo en navidad (abajo) */
+    pointer-events: none;
+    overflow: visible;
+}
+
+body[data-theme="navidad"] .guirnalda { display: block; }
+
+/* En navidad bajamos un poco el contenido para dar aire a la guirnalda */
+body[data-theme="navidad"] #main-content { padding-top: 108px; }
+body[data-theme="navidad"] .hero { height: 34vh; }
+
+/* El cable: una línea ondulada hecha con un borde curvo, cerca del tope */
+.guirnalda::before {
+    content: "";
+    position: absolute;
+    top: 2px; left: -2%;
+    width: 104%;
+    height: 14px;
+    border-bottom: 2px solid rgba(232, 184, 75, 0.55);
+    border-radius: 50%;
+}
+
+.guirnalda ul {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;   /* las bombillas arrancan desde la cuerda */
+    list-style: none;
+    margin: 0; padding: 0 2%;
+    height: 100%;
+}
+
+/* Cada bombilla: forma de gota (ancha abajo, puntuda arriba),
+   con brillo propio y reflejo, como las luces navideñas de verdad. */
+.foco {
+    display: block;
+    width: 16px;
+    height: 22px;
+    position: relative;
+    margin-top: var(--cuelga, 12px);   /* cuelgan hacia ABAJO de la cuerda */
+    /* gota: redonda abajo, apunta arriba hacia el casquillo */
+    border-radius: 48% 48% 50% 50% / 60% 60% 40% 40%;
+    background:
+        radial-gradient(circle at 50% 55%, var(--c) 0%, var(--c) 62%, rgba(0,0,0,0.4) 100%);
+    box-shadow: 0 0 9px var(--c), inset -1px -2px 3px rgba(0,0,0,0.3);
+    animation: parpadeoFoco 2.2s ease-in-out infinite;
+    animation-delay: var(--retraso);
+}
+
+/* El casquillo dorado arriba de la bombilla */
+.foco::before {
+    content: "";
+    position: absolute;
+    top: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 7px; height: 7px;
+    background: linear-gradient(#f0d890, #9a7a28);
+    border-radius: 2px 2px 0 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+
+/* el puntito de reflejo blanco (como en el pixel art de referencia) */
+.foco::after {
+    content: "";
+    position: absolute;
+    top: 26%; left: 26%;
+    width: 3px; height: 3px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 50%;
+}
+
+@keyframes parpadeoFoco {
+    0%, 100% { opacity: 1;    box-shadow: 0 0 8px var(--c), 0 0 14px var(--c); filter: brightness(1.2); }
+    50%      { opacity: 0.45; box-shadow: 0 0 3px var(--c);                   filter: brightness(0.7); }
+}
+
+
+/* ==========================================================
+   11. ADORNOS DECORATIVOS FIJOS EN LAS ESQUINAS
+   Bastones y regalos que acompañan sin estorbar. Solo navidad.
+   ========================================================== */
+.adornos-fijos { display: none; }
+body[data-theme="navidad"] .adornos-fijos {
+    display: block;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3800;             /* visibles sobre el contenido, bajo el menú */
+}
+
+.adornos-fijos .pix {
+    position: absolute;
+    opacity: 0.9;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+}
+
+/* posiciones (no tapan el contenido, que está centrado y con fondo propio) */
+.ad-corona-1 { --px: 5px; top: 115px;  left: 28px;
+               animation: balanceo 5s ease-in-out infinite; }
+.ad-baston-1 { --px: 5px; top: 300px;  left: 34px; transform: rotate(-8deg); }
+.ad-baston-2 { --px: 5px; top: 300px;  right: 30px; transform: rotate(8deg) scaleX(-1); }
+.ad-regalo-1 { --px: 5px; bottom: 26px; left: 30px; }
+.ad-nieve-1  { --px: 5px; bottom: 30px; right: 34px;
+               animation: balanceo 4s ease-in-out infinite; }
+
+@keyframes balanceo {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-6px) rotate(2deg); }
+}
+
+/* En móvil quitamos los adornos de esquina para no saturar */
+@media (max-width: 720px) {
+    .adornos-fijos { display: none !important; }
+    .guirnalda { top: 54px; height: 38px; }
+    .foco { width: 13px; height: 18px; }
+}
+
+
+/* Regalo con volumen (reemplaza al simple) */
+.pix-regalo2 { box-shadow:
+        calc(--px*5) calc(--px*0) 0 #163a2e, calc(--px*6) calc(--px*0) 0 #163a2e, calc(--px*7) calc(--px*0) 0 #163a2e, calc(--px*12) calc(--px*0) 0 #163a2e,
+        calc(--px*13) calc(--px*0) 0 #163a2e, calc(--px*14) calc(--px*0) 0 #163a2e, calc(--px*4) calc(--px*1) 0 #163a2e, calc(--px*5) calc(--px*1) 0 #e8b84b,
+        calc(--px*6) calc(--px*1) 0 #f7dca0, calc(--px*7) calc(--px*1) 0 #163a2e, calc(--px*10) calc(--px*1) 0 #163a2e, calc(--px*11) calc(--px*1) 0 #f7dca0,
+        calc(--px*12) calc(--px*1) 0 #e8b84b, calc(--px*13) calc(--px*1) 0 #163a2e, calc(--px*4) calc(--px*2) 0 #163a2e, calc(--px*5) calc(--px*2) 0 #e8b84b,
+        calc(--px*6) calc(--px*2) 0 #f7dca0, calc(--px*7) calc(--px*2) 0 #e8b84b, calc(--px*8) calc(--px*2) 0 #163a2e, calc(--px*9) calc(--px*2) 0 #163a2e,
+        calc(--px*10) calc(--px*2) 0 #e8b84b, calc(--px*11) calc(--px*2) 0 #f7dca0, calc(--px*12) calc(--px*2) 0 #e8b84b, calc(--px*13) calc(--px*2) 0 #163a2e,
+        calc(--px*5) calc(--px*3) 0 #163a2e, calc(--px*6) calc(--px*3) 0 #e8b84b, calc(--px*7) calc(--px*3) 0 #f7dca0, calc(--px*8) calc(--px*3) 0 #e8b84b,
+        calc(--px*9) calc(--px*3) 0 #f7dca0, calc(--px*10) calc(--px*3) 0 #f7dca0, calc(--px*11) calc(--px*3) 0 #e8b84b, calc(--px*12) calc(--px*3) 0 #163a2e,
+        calc(--px*2) calc(--px*4) 0 #163a2e, calc(--px*3) calc(--px*4) 0 #163a2e, calc(--px*4) calc(--px*4) 0 #163a2e, calc(--px*5) calc(--px*4) 0 #163a2e,
+        calc(--px*6) calc(--px*4) 0 #163a2e, calc(--px*7) calc(--px*4) 0 #e8b84b, calc(--px*8) calc(--px*4) 0 #e8b84b, calc(--px*9) calc(--px*4) 0 #e8b84b,
+        calc(--px*10) calc(--px*4) 0 #e8b84b, calc(--px*11) calc(--px*4) 0 #163a2e, calc(--px*12) calc(--px*4) 0 #163a2e, calc(--px*13) calc(--px*4) 0 #163a2e,
+        calc(--px*14) calc(--px*4) 0 #163a2e, calc(--px*15) calc(--px*4) 0 #163a2e, calc(--px*16) calc(--px*4) 0 #163a2e, calc(--px*2) calc(--px*5) 0 #163a2e,
+        calc(--px*3) calc(--px*5) 0 #1e5245, calc(--px*4) calc(--px*5) 0 #2f7a63, calc(--px*5) calc(--px*5) 0 #1e5245, calc(--px*6) calc(--px*5) 0 #1e5245,
+        calc(--px*7) calc(--px*5) 0 #e8b84b, calc(--px*8) calc(--px*5) 0 #f7dca0, calc(--px*9) calc(--px*5) 0 #f7dca0, calc(--px*10) calc(--px*5) 0 #e8b84b,
+        calc(--px*11) calc(--px*5) 0 #1e5245, calc(--px*12) calc(--px*5) 0 #1e5245, calc(--px*13) calc(--px*5) 0 #1e5245, calc(--px*14) calc(--px*5) 0 #2f7a63,
+        calc(--px*15) calc(--px*5) 0 #1e5245, calc(--px*16) calc(--px*5) 0 #163a2e, calc(--px*2) calc(--px*6) 0 #163a2e, calc(--px*3) calc(--px*6) 0 #1e5245,
+        calc(--px*4) calc(--px*6) 0 #2f7a63, calc(--px*5) calc(--px*6) 0 #1e5245, calc(--px*6) calc(--px*6) 0 #1e5245, calc(--px*7) calc(--px*6) 0 #e8b84b,
+        calc(--px*8) calc(--px*6) 0 #f7dca0, calc(--px*9) calc(--px*6) 0 #f7dca0, calc(--px*10) calc(--px*6) 0 #e8b84b, calc(--px*11) calc(--px*6) 0 #1e5245,
+        calc(--px*12) calc(--px*6) 0 #1e5245, calc(--px*13) calc(--px*6) 0 #1e5245, calc(--px*14) calc(--px*6) 0 #2f7a63, calc(--px*15) calc(--px*6) 0 #1e5245,
+        calc(--px*16) calc(--px*6) 0 #163a2e, calc(--px*2) calc(--px*7) 0 #163a2e, calc(--px*3) calc(--px*7) 0 #163a2e, calc(--px*4) calc(--px*7) 0 #163a2e,
+        calc(--px*5) calc(--px*7) 0 #163a2e, calc(--px*6) calc(--px*7) 0 #163a2e, calc(--px*7) calc(--px*7) 0 #163a2e, calc(--px*8) calc(--px*7) 0 #e8b84b,
+        calc(--px*9) calc(--px*7) 0 #e8b84b, calc(--px*10) calc(--px*7) 0 #163a2e, calc(--px*11) calc(--px*7) 0 #163a2e, calc(--px*12) calc(--px*7) 0 #163a2e,
+        calc(--px*13) calc(--px*7) 0 #163a2e, calc(--px*14) calc(--px*7) 0 #163a2e, calc(--px*15) calc(--px*7) 0 #163a2e, calc(--px*16) calc(--px*7) 0 #163a2e,
+        calc(--px*2) calc(--px*8) 0 #163a2e, calc(--px*3) calc(--px*8) 0 #1e5245, calc(--px*4) calc(--px*8) 0 #2f7a63, calc(--px*5) calc(--px*8) 0 #1e5245,
+        calc(--px*6) calc(--px*8) 0 #1e5245, calc(--px*7) calc(--px*8) 0 #1e5245, calc(--px*8) calc(--px*8) 0 #e8b84b, calc(--px*9) calc(--px*8) 0 #f7dca0,
+        calc(--px*10) calc(--px*8) 0 #1e5245, calc(--px*11) calc(--px*8) 0 #1e5245, calc(--px*12) calc(--px*8) 0 #1e5245, calc(--px*13) calc(--px*8) 0 #1e5245,
+        calc(--px*14) calc(--px*8) 0 #2f7a63, calc(--px*15) calc(--px*8) 0 #2f7a63, calc(--px*16) calc(--px*8) 0 #163a2e, calc(--px*2) calc(--px*9) 0 #163a2e,
+        calc(--px*3) calc(--px*9) 0 #1e5245, calc(--px*4) calc(--px*9) 0 #1e5245, calc(--px*5) calc(--px*9) 0 #1e5245, calc(--px*6) calc(--px*9) 0 #1e5245,
+        calc(--px*7) calc(--px*9) 0 #1e5245, calc(--px*8) calc(--px*9) 0 #e8b84b, calc(--px*9) calc(--px*9) 0 #f7dca0, calc(--px*10) calc(--px*9) 0 #1e5245,
+        calc(--px*11) calc(--px*9) 0 #1e5245, calc(--px*12) calc(--px*9) 0 #1e5245, calc(--px*13) calc(--px*9) 0 #1e5245, calc(--px*14) calc(--px*9) 0 #1e5245,
+        calc(--px*15) calc(--px*9) 0 #2f7a63, calc(--px*16) calc(--px*9) 0 #163a2e, calc(--px*2) calc(--px*10) 0 #163a2e, calc(--px*3) calc(--px*10) 0 #1e5245,
+        calc(--px*4) calc(--px*10) 0 #1e5245, calc(--px*5) calc(--px*10) 0 #1e5245, calc(--px*6) calc(--px*10) 0 #1e5245, calc(--px*7) calc(--px*10) 0 #1e5245,
+        calc(--px*8) calc(--px*10) 0 #e8b84b, calc(--px*9) calc(--px*10) 0 #f7dca0, calc(--px*10) calc(--px*10) 0 #1e5245, calc(--px*11) calc(--px*10) 0 #1e5245,
+        calc(--px*12) calc(--px*10) 0 #1e5245, calc(--px*13) calc(--px*10) 0 #1e5245, calc(--px*14) calc(--px*10) 0 #1e5245, calc(--px*15) calc(--px*10) 0 #1e5245,
+        calc(--px*16) calc(--px*10) 0 #163a2e, calc(--px*2) calc(--px*11) 0 #163a2e, calc(--px*3) calc(--px*11) 0 #1e5245, calc(--px*4) calc(--px*11) 0 #1e5245,
+        calc(--px*5) calc(--px*11) 0 #1e5245, calc(--px*6) calc(--px*11) 0 #1e5245, calc(--px*7) calc(--px*11) 0 #1e5245, calc(--px*8) calc(--px*11) 0 #e8b84b,
+        calc(--px*9) calc(--px*11) 0 #f7dca0, calc(--px*10) calc(--px*11) 0 #1e5245, calc(--px*11) calc(--px*11) 0 #1e5245, calc(--px*12) calc(--px*11) 0 #1e5245,
+        calc(--px*13) calc(--px*11) 0 #1e5245, calc(--px*14) calc(--px*11) 0 #1e5245, calc(--px*15) calc(--px*11) 0 #1e5245, calc(--px*16) calc(--px*11) 0 #163a2e,
+        calc(--px*2) calc(--px*12) 0 #163a2e, calc(--px*3) calc(--px*12) 0 #163a2e, calc(--px*4) calc(--px*12) 0 #163a2e, calc(--px*5) calc(--px*12) 0 #163a2e,
+        calc(--px*6) calc(--px*12) 0 #163a2e, calc(--px*7) calc(--px*12) 0 #163a2e, calc(--px*8) calc(--px*12) 0 #163a2e, calc(--px*9) calc(--px*12) 0 #163a2e,
+        calc(--px*10) calc(--px*12) 0 #163a2e, calc(--px*11) calc(--px*12) 0 #163a2e, calc(--px*12) calc(--px*12) 0 #163a2e, calc(--px*13) calc(--px*12) 0 #163a2e,
+        calc(--px*14) calc(--px*12) 0 #163a2e, calc(--px*15) calc(--px*12) 0 #163a2e, calc(--px*16) calc(--px*12) 0 #163a2e; }
+
+/* Corona navideña */
+.pix-corona { box-shadow:
+        calc(--px*4) calc(--px*0) 0 #0f2a1f, calc(--px*5) calc(--px*0) 0 #0f2a1f, calc(--px*6) calc(--px*0) 0 #c33a3a, calc(--px*7) calc(--px*0) 0 #c33a3a,
+        calc(--px*8) calc(--px*0) 0 #c33a3a, calc(--px*9) calc(--px*0) 0 #c33a3a, calc(--px*10) calc(--px*0) 0 #0f2a1f, calc(--px*11) calc(--px*0) 0 #0f2a1f,
+        calc(--px*3) calc(--px*1) 0 #0f2a1f, calc(--px*4) calc(--px*1) 0 #c33a3a, calc(--px*5) calc(--px*1) 0 #e86a6a, calc(--px*6) calc(--px*1) 0 #c33a3a,
+        calc(--px*7) calc(--px*1) 0 #c33a3a, calc(--px*8) calc(--px*1) 0 #c33a3a, calc(--px*9) calc(--px*1) 0 #c33a3a, calc(--px*10) calc(--px*1) 0 #e86a6a,
+        calc(--px*11) calc(--px*1) 0 #c33a3a, calc(--px*12) calc(--px*1) 0 #0f2a1f, calc(--px*2) calc(--px*2) 0 #0f2a1f, calc(--px*3) calc(--px*2) 0 #0f2a1f,
+        calc(--px*4) calc(--px*2) 0 #1e5245, calc(--px*5) calc(--px*2) 0 #1e5245, calc(--px*6) calc(--px*2) 0 #0f2a1f, calc(--px*7) calc(--px*2) 0 #c33a3a,
+        calc(--px*8) calc(--px*2) 0 #c33a3a, calc(--px*9) calc(--px*2) 0 #0f2a1f, calc(--px*10) calc(--px*2) 0 #1e5245, calc(--px*11) calc(--px*2) 0 #1e5245,
+        calc(--px*12) calc(--px*2) 0 #0f2a1f, calc(--px*13) calc(--px*2) 0 #0f2a1f, calc(--px*1) calc(--px*3) 0 #0f2a1f, calc(--px*2) calc(--px*3) 0 #1e5245,
+        calc(--px*3) calc(--px*3) 0 #2f7a63, calc(--px*4) calc(--px*3) 0 #1e5245, calc(--px*5) calc(--px*3) 0 #1e5245, calc(--px*6) calc(--px*3) 0 #0f2a1f,
+        calc(--px*7) calc(--px*3) 0 #c33a3a, calc(--px*8) calc(--px*3) 0 #c33a3a, calc(--px*9) calc(--px*3) 0 #0f2a1f, calc(--px*10) calc(--px*3) 0 #1e5245,
+        calc(--px*11) calc(--px*3) 0 #1e5245, calc(--px*12) calc(--px*3) 0 #2f7a63, calc(--px*13) calc(--px*3) 0 #1e5245, calc(--px*14) calc(--px*3) 0 #0f2a1f,
+        calc(--px*1) calc(--px*4) 0 #0f2a1f, calc(--px*2) calc(--px*4) 0 #1e5245, calc(--px*3) calc(--px*4) 0 #1e5245, calc(--px*4) calc(--px*4) 0 #2f7a63,
+        calc(--px*5) calc(--px*4) 0 #1e5245, calc(--px*6) calc(--px*4) 0 #1e5245, calc(--px*7) calc(--px*4) 0 #0f2a1f, calc(--px*8) calc(--px*4) 0 #0f2a1f,
+        calc(--px*9) calc(--px*4) 0 #1e5245, calc(--px*10) calc(--px*4) 0 #1e5245, calc(--px*11) calc(--px*4) 0 #2f7a63, calc(--px*12) calc(--px*4) 0 #1e5245,
+        calc(--px*13) calc(--px*4) 0 #1e5245, calc(--px*14) calc(--px*4) 0 #0f2a1f, calc(--px*0) calc(--px*5) 0 #0f2a1f, calc(--px*1) calc(--px*5) 0 #1e5245,
+        calc(--px*2) calc(--px*5) 0 #1e5245, calc(--px*3) calc(--px*5) 0 #1e5245, calc(--px*4) calc(--px*5) 0 #1e5245, calc(--px*5) calc(--px*5) 0 #2f7a63,
+        calc(--px*6) calc(--px*5) 0 #1e5245, calc(--px*7) calc(--px*5) 0 #1e5245, calc(--px*8) calc(--px*5) 0 #1e5245, calc(--px*9) calc(--px*5) 0 #1e5245,
+        calc(--px*10) calc(--px*5) 0 #2f7a63, calc(--px*11) calc(--px*5) 0 #1e5245, calc(--px*12) calc(--px*5) 0 #1e5245, calc(--px*13) calc(--px*5) 0 #1e5245,
+        calc(--px*14) calc(--px*5) 0 #1e5245, calc(--px*15) calc(--px*5) 0 #0f2a1f, calc(--px*0) calc(--px*6) 0 #0f2a1f, calc(--px*1) calc(--px*6) 0 #1e5245,
+        calc(--px*2) calc(--px*6) 0 #2f7a63, calc(--px*3) calc(--px*6) 0 #1e5245, calc(--px*4) calc(--px*6) 0 #1e5245, calc(--px*5) calc(--px*6) 0 #1e5245,
+        calc(--px*6) calc(--px*6) 0 #0f2a1f, calc(--px*9) calc(--px*6) 0 #0f2a1f, calc(--px*10) calc(--px*6) 0 #1e5245, calc(--px*11) calc(--px*6) 0 #1e5245,
+        calc(--px*12) calc(--px*6) 0 #1e5245, calc(--px*13) calc(--px*6) 0 #2f7a63, calc(--px*14) calc(--px*6) 0 #1e5245, calc(--px*15) calc(--px*6) 0 #0f2a1f,
+        calc(--px*0) calc(--px*7) 0 #0f2a1f, calc(--px*1) calc(--px*7) 0 #1e5245, calc(--px*2) calc(--px*7) 0 #1e5245, calc(--px*3) calc(--px*7) 0 #1e5245,
+        calc(--px*4) calc(--px*7) 0 #1e5245, calc(--px*5) calc(--px*7) 0 #0f2a1f, calc(--px*10) calc(--px*7) 0 #0f2a1f, calc(--px*11) calc(--px*7) 0 #1e5245,
+        calc(--px*12) calc(--px*7) 0 #1e5245, calc(--px*13) calc(--px*7) 0 #1e5245, calc(--px*14) calc(--px*7) 0 #1e5245, calc(--px*15) calc(--px*7) 0 #0f2a1f,
+        calc(--px*0) calc(--px*8) 0 #0f2a1f, calc(--px*1) calc(--px*8) 0 #1e5245, calc(--px*2) calc(--px*8) 0 #1e5245, calc(--px*3) calc(--px*8) 0 #2f7a63,
+        calc(--px*4) calc(--px*8) 0 #1e5245, calc(--px*5) calc(--px*8) 0 #0f2a1f, calc(--px*10) calc(--px*8) 0 #0f2a1f, calc(--px*11) calc(--px*8) 0 #1e5245,
+        calc(--px*12) calc(--px*8) 0 #2f7a63, calc(--px*13) calc(--px*8) 0 #1e5245, calc(--px*14) calc(--px*8) 0 #1e5245, calc(--px*15) calc(--px*8) 0 #0f2a1f,
+        calc(--px*0) calc(--px*9) 0 #0f2a1f, calc(--px*1) calc(--px*9) 0 #1e5245, calc(--px*2) calc(--px*9) 0 #1e5245, calc(--px*3) calc(--px*9) 0 #1e5245,
+        calc(--px*4) calc(--px*9) 0 #1e5245, calc(--px*5) calc(--px*9) 0 #0f2a1f, calc(--px*10) calc(--px*9) 0 #0f2a1f, calc(--px*11) calc(--px*9) 0 #1e5245,
+        calc(--px*12) calc(--px*9) 0 #1e5245, calc(--px*13) calc(--px*9) 0 #1e5245, calc(--px*14) calc(--px*9) 0 #1e5245, calc(--px*15) calc(--px*9) 0 #0f2a1f,
+        calc(--px*0) calc(--px*10) 0 #0f2a1f, calc(--px*1) calc(--px*10) 0 #1e5245, calc(--px*2) calc(--px*10) 0 #2f7a63, calc(--px*3) calc(--px*10) 0 #1e5245,
+        calc(--px*4) calc(--px*10) 0 #1e5245, calc(--px*5) calc(--px*10) 0 #1e5245, calc(--px*6) calc(--px*10) 0 #0f2a1f, calc(--px*9) calc(--px*10) 0 #0f2a1f,
+        calc(--px*10) calc(--px*10) 0 #1e5245, calc(--px*11) calc(--px*10) 0 #1e5245, calc(--px*12) calc(--px*10) 0 #1e5245, calc(--px*13) calc(--px*10) 0 #2f7a63,
+        calc(--px*14) calc(--px*10) 0 #1e5245, calc(--px*15) calc(--px*10) 0 #0f2a1f, calc(--px*0) calc(--px*11) 0 #0f2a1f, calc(--px*1) calc(--px*11) 0 #1e5245,
+        calc(--px*2) calc(--px*11) 0 #1e5245, calc(--px*3) calc(--px*11) 0 #1e5245, calc(--px*4) calc(--px*11) 0 #1e5245, calc(--px*5) calc(--px*11) 0 #2f7a63,
+        calc(--px*6) calc(--px*11) 0 #1e5245, calc(--px*7) calc(--px*11) 0 #1e5245, calc(--px*8) calc(--px*11) 0 #1e5245, calc(--px*9) calc(--px*11) 0 #1e5245,
+        calc(--px*10) calc(--px*11) 0 #2f7a63, calc(--px*11) calc(--px*11) 0 #1e5245, calc(--px*12) calc(--px*11) 0 #1e5245, calc(--px*13) calc(--px*11) 0 #1e5245,
+        calc(--px*14) calc(--px*11) 0 #1e5245, calc(--px*15) calc(--px*11) 0 #0f2a1f, calc(--px*1) calc(--px*12) 0 #0f2a1f, calc(--px*2) calc(--px*12) 0 #1e5245,
+        calc(--px*3) calc(--px*12) 0 #1e5245, calc(--px*4) calc(--px*12) 0 #2f7a63, calc(--px*5) calc(--px*12) 0 #1e5245, calc(--px*6) calc(--px*12) 0 #1e5245,
+        calc(--px*7) calc(--px*12) 0 #e86a6a, calc(--px*8) calc(--px*12) 0 #c33a3a, calc(--px*9) calc(--px*12) 0 #e86a6a, calc(--px*10) calc(--px*12) 0 #1e5245,
+        calc(--px*11) calc(--px*12) 0 #1e5245, calc(--px*12) calc(--px*12) 0 #2f7a63, calc(--px*13) calc(--px*12) 0 #1e5245, calc(--px*14) calc(--px*12) 0 #1e5245,
+        calc(--px*15) calc(--px*12) 0 #0f2a1f, calc(--px*1) calc(--px*13) 0 #0f2a1f, calc(--px*2) calc(--px*13) 0 #1e5245, calc(--px*3) calc(--px*13) 0 #2f7a63,
+        calc(--px*4) calc(--px*13) 0 #1e5245, calc(--px*5) calc(--px*13) 0 #1e5245, calc(--px*6) calc(--px*13) 0 #c33a3a, calc(--px*7) calc(--px*13) 0 #e86a6a,
+        calc(--px*8) calc(--px*13) 0 #c33a3a, calc(--px*9) calc(--px*13) 0 #e86a6a, calc(--px*10) calc(--px*13) 0 #c33a3a, calc(--px*11) calc(--px*13) 0 #1e5245,
+        calc(--px*12) calc(--px*13) 0 #1e5245, calc(--px*13) calc(--px*13) 0 #2f7a63, calc(--px*14) calc(--px*13) 0 #1e5245, calc(--px*15) calc(--px*13) 0 #0f2a1f,
+        calc(--px*2) calc(--px*14) 0 #0f2a1f, calc(--px*3) calc(--px*14) 0 #0f2a1f, calc(--px*4) calc(--px*14) 0 #1e5245, calc(--px*5) calc(--px*14) 0 #1e5245,
+        calc(--px*6) calc(--px*14) 0 #c33a3a, calc(--px*7) calc(--px*14) 0 #e86a6a, calc(--px*8) calc(--px*14) 0 #c33a3a, calc(--px*9) calc(--px*14) 0 #c33a3a,
+        calc(--px*10) calc(--px*14) 0 #e86a6a, calc(--px*11) calc(--px*14) 0 #1e5245, calc(--px*12) calc(--px*14) 0 #1e5245, calc(--px*13) calc(--px*14) 0 #0f2a1f,
+        calc(--px*14) calc(--px*14) 0 #0f2a1f, calc(--px*3) calc(--px*15) 0 #0f2a1f, calc(--px*4) calc(--px*15) 0 #0f2a1f, calc(--px*5) calc(--px*15) 0 #0f2a1f,
+        calc(--px*6) calc(--px*15) 0 #c33a3a, calc(--px*7) calc(--px*15) 0 #c33a3a, calc(--px*8) calc(--px*15) 0 #c33a3a, calc(--px*9) calc(--px*15) 0 #c33a3a,
+        calc(--px*10) calc(--px*15) 0 #0f2a1f, calc(--px*11) calc(--px*15) 0 #0f2a1f, calc(--px*12) calc(--px*15) 0 #0f2a1f, calc(--px*13) calc(--px*15) 0 #0f2a1f; }
+
+
+/* ==========================================================
+   12. REGALOS QUE SE ABREN AL TOCAR
+   Cada caja: imagen debajo + envoltorio (papel + cinta) + moño.
+   Al tocar (.abierto): el moño vuela, el papel se desvanece y
+   la imagen aparece. Toca otra vez para verla en grande.
+   ========================================================== */
+.regalos-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: clamp(16px, 3vw, 36px);
+    margin-top: 14px;
+}
+
+.regalo-caja {
+    position: relative;
+    width: clamp(195px, 30vw, 290px);
+    aspect-ratio: 8 / 5;              /* laterales: tarjetas horizontales */
+    cursor: pointer;
+    border-radius: 14px;
+    outline: none;
+}
+.regalo-centro {
+    width: clamp(170px, 25vw, 245px);
+    aspect-ratio: 3 / 4;             /* centro: personaje vertical */
+}
+
+.regalo-caja:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+
+/* colores por regalo: papel (wrap), cinta/moño (rib/bow) */
+.tema-rojo   { --wrap1:#a1303c; --wrap2:#7a2230; --rib1:#f7dca0; --rib2:#c79a3c; --bow1:#f7dca0; --bow2:#c79a3c; --plaid:rgba(255,255,255,.07); }
+.tema-verde  { --wrap1:#206150; --wrap2:#163a2e; --rib1:#ef6a6a; --rib2:#c33a3a; --bow1:#ef6a6a; --bow2:#c33a3a; --plaid:rgba(255,255,255,.09); }
+.tema-dorado { --wrap1:#e8b84b; --wrap2:#c79a3c; --rib1:#8fd19e; --rib2:#2f7a63; --bow1:#8fd19e; --bow2:#2f7a63; --plaid:rgba(0,0,0,.07); }
+
+/* la imagen (debajo del envoltorio) */
+.regalo-img {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;               /* tarjetas: llenan la caja sin bordes */
+    background: #081712;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    opacity: 0;
+    transform: scale(.85);
+    transition: opacity 1.1s ease .5s, transform 1.1s ease .5s;
+}
+/* el personaje se muestra completo (sin recortar la cabeza ni los pies) */
+.regalo-centro .regalo-img { object-fit: contain; }
+.regalo-caja.abierto .regalo-img { opacity: 1; transform: scale(1); }
+.regalo-caja.abierto .regalo-img:hover { box-shadow: 0 0 26px var(--accent); }
+
+/* el papel de regalo (envoltorio) */
+.envoltorio {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 20px, var(--plaid) 20px 24px),
+        repeating-linear-gradient(0deg,  transparent 0 20px, var(--plaid) 20px 24px),
+        linear-gradient(135deg, var(--wrap1), var(--wrap2));
+    box-shadow: var(--shadow), inset 0 2px 0 rgba(255,255,255,.15);
+    transition: opacity .95s ease, transform .95s ease;
+}
+.regalo-caja.abierto .envoltorio { opacity: 0; transform: scale(1.1); pointer-events: none; }
+
+/* latido sutil que invita a tocar (solo sin abrir) */
+.regalo-caja:not(.abierto) .envoltorio { animation: regaloLatido 3.4s ease-in-out infinite; }
+.regalo-caja:not(.abierto):hover { transform: translateY(-5px) scale(1.03); transition: transform .3s ease; }
+@keyframes regaloLatido {
+    0%, 90%, 100% { transform: rotate(0deg); }
+    93% { transform: rotate(-2.2deg); }
+    96% { transform: rotate(2.2deg); }
+    98% { transform: rotate(-1deg); }
+}
+
+/* las cintas que cruzan el paquete */
+.cinta { position: absolute; background: linear-gradient(var(--rib1), var(--rib2)); box-shadow: 0 0 8px rgba(0,0,0,.3); }
+.cinta-v { top: 0; bottom: 0; left: 50%; width: 15%; transform: translateX(-50%); }
+.cinta-h { left: 0; right: 0; top: 50%; height: 15%; transform: translateY(-50%); }
+
+/* etiqueta colgante */
+.etiqueta {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: #fdfaf3;
+    color: #2b1a02;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: clamp(.6rem, 1.4vw, .72rem);
+    padding: 4px 9px;
+    border-radius: 5px;
+    transform: rotate(6deg);
+    box-shadow: 0 3px 8px rgba(0,0,0,.4);
+}
+
+/* EL MOÑO (nudo central + dos lazos). Va fuera del envoltorio
+   para poder volar solo cuando se abre. */
+.mono {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 18px; height: 15px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(var(--bow1), var(--bow2));
+    border-radius: 4px;
+    z-index: 4;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.mono::before, .mono::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    width: 30px; height: 26px;
+    background: linear-gradient(var(--bow1), var(--bow2));
+    box-shadow: inset 0 0 7px rgba(0,0,0,.3);
+}
+.mono::before { right: 58%; border-radius: 72% 38% 55% 45% / 68% 55% 45% 42%; transform: rotate(-14deg); }
+.mono::after  { left: 58%;  border-radius: 38% 72% 45% 55% / 55% 68% 42% 45%; transform: rotate(14deg); }
+
+/* al abrir: el moño sale volando y girando */
+.regalo-caja.abierto .mono { animation: monoVuela 1.35s cubic-bezier(.33,0,.3,1) forwards; }
+@keyframes monoVuela {
+    0%   { transform: translate(-50%, -50%)  rotate(0deg)  scale(1);   opacity: 1; }
+    30%  { transform: translate(-50%, -185%) rotate(-18deg) scale(1.12); opacity: 1; }
+    100% { transform: translate(-50%, -500%) rotate(70deg) scale(.35);  opacity: 0; }
+}
+
+/* nombre del regalo, aparece al abrir */
+.regalo-pie {
+    position: absolute;
+    left: 0; right: 0; bottom: -26px;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+    font-size: .8rem;
+    letter-spacing: 1px;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .6s ease .95s;
+}
+.regalo-caja.abierto .regalo-pie { opacity: .9; }
+
+@media (prefers-reduced-motion: reduce) {
+    .regalo-caja:not(.abierto) .envoltorio { animation: none; }
+    .regalo-caja.abierto .mono { animation: none; opacity: 0; }
+}
+
+
+/* ==========================================================
+   13. SUELO DE NIEVE PIXELADO AL FINAL DE LA PÁGINA
+   (solo en el tema navidad). Nieve + arbolitos + destellos,
+   dibujado como pixel art. Se repite a lo ancho.
+   ========================================================== */
+.suelo-nieve { display: none; }
+body[data-theme="navidad"] .suelo-nieve {
+    display: block;
+    width: 100%;
+    height: 72px;
+    margin-top: 50px;
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iNzIiIHZpZXdCb3g9IjAgMCAxNjAgNzIiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3QgeD0iMCIgeT0iNjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNkN2UxZGMiLz48cmVjdCB4PSIwIiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjAiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iMCIgeT0iNDAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSI4IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjgiIHk9IjU2IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iOCIgeT0iNDgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSI4IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjE2IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjE2IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjE2IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjE2IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjE2IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjI0IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjI0IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjI0IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjI0IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjI0IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjMyIiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjMyIiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjMyIiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjMyIiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjQwIiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjQwIiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjQwIiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjQwIiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjQ4IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjQ4IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjQ4IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjQ4IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjQ4IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjU2IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjU2IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjU2IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjU2IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjU2IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjU2IiB5PSIyNCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjY0IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjY0IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjY0IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjY0IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjY0IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjY0IiB5PSIyNCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjcyIiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjcyIiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjcyIiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjcyIiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjcyIiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjgwIiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjgwIiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjgwIiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjgwIiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9Ijg4IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9Ijg4IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9Ijg4IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9Ijg4IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9Ijk2IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9Ijk2IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9Ijk2IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9Ijk2IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9Ijk2IiB5PSIzMiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjEwNCIgeT0iNjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNkN2UxZGMiLz48cmVjdCB4PSIxMDQiIHk9IjU2IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iMTA0IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjEwNCIgeT0iNDAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxMDQiIHk9IjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmZmZmIi8+PHJlY3QgeD0iMTEyIiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjExMiIgeT0iNTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxMTIiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iMTEyIiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjExMiIgeT0iMzIiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxMTIiIHk9IjI0IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmZmZmIi8+PHJlY3QgeD0iMTIwIiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjEyMCIgeT0iNTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxMjAiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iMTIwIiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjEyMCIgeT0iMzIiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSIxMjgiIHk9IjY0IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZDdlMWRjIi8+PHJlY3QgeD0iMTI4IiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjEyOCIgeT0iNDgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxMjgiIHk9IjQwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmZmZmIi8+PHJlY3QgeD0iMTM2IiB5PSI2NCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2Q3ZTFkYyIvPjxyZWN0IHg9IjEzNiIgeT0iNTYiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxMzYiIHk9IjQ4IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iMTM2IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjE0NCIgeT0iNjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNkN2UxZGMiLz48cmVjdCB4PSIxNDQiIHk9IjU2IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZWVmMWVhIi8+PHJlY3QgeD0iMTQ0IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjE0NCIgeT0iNDAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSIxNTIiIHk9IjY0IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZDdlMWRjIi8+PHJlY3QgeD0iMTUyIiB5PSI1NiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2VlZjFlYSIvPjxyZWN0IHg9IjE1MiIgeT0iNDgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiNlZWYxZWEiLz48cmVjdCB4PSIxNTIiIHk9IjQwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmZmZmIi8+PHJlY3QgeD0iMTgiIHk9IjIiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNlOGI4NGIiLz48cmVjdCB4PSI4MiIgeT0iMTAiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNlOGI4NGIiLz48cmVjdCB4PSI0MiIgeT0iMTgiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNlOGI4NGIiLz48cmVjdCB4PSI5MCIgeT0iMjYiIHdpZHRoPSI0IiBoZWlnaHQ9IjQiIGZpbGw9IiNlOGI4NGIiLz48cmVjdCB4PSIxMzYiIHk9IjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjNmI0NDIzIi8+PHJlY3QgeD0iMTI4IiB5PSIyNCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzFlNTI0NSIvPjxyZWN0IHg9IjEzNiIgeT0iMjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMyZjdhNjMiLz48cmVjdCB4PSIxNDQiIHk9IjI0IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMWU1MjQ1Ii8+PHJlY3QgeD0iMTM2IiB5PSIxNiIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzJmN2E2MyIvPjxyZWN0IHg9IjEzNiIgeT0iOCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzFlNTI0NSIvPjxyZWN0IHg9IjEzOCIgeT0iMiIgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2U4Yjg0YiIvPjwvc3ZnPg==");
+    background-repeat: repeat-x;
+    background-position: center bottom;
+    background-size: 160px 72px;
+    image-rendering: pixelated;
+}
+
+/* El footer en navidad se apoya sobre la nieve */
+body[data-theme="navidad"] .footer { margin-top: 0; padding-top: 24px; }
+
+/* Botón "Volver" sin recuadro: suelto y centrado */
+.volver-wrap { text-align: center; margin: 6px 0 30px; }
